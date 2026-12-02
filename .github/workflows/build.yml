@@ -1,0 +1,42 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Set up Magic Nix Cache
+        uses: DeterminateSystems/magic-nix-cache-action@v15
+
+      - name: Set up Cachix
+        uses: cachix/cachix-action@v17
+        with:
+          name: cog-browser
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      - name: Build wpewebkit
+        run: nix build --print-build-logs .#wpewebkit
+
+      - name: Build cog-browser
+        run: nix build --print-build-logs .#cog-browser
