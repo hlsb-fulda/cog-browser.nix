@@ -5,6 +5,7 @@
 , cairo
 , cmake
 , expat
+, fetchpatch
 , fetchurl
 , flex
 , fontconfig
@@ -88,6 +89,11 @@ stdenv.mkDerivation (finalAttrs: {
     (replaceVars ./fix-bubblewrap-paths.patch {
       inherit (builtins) storeDir;
       inherit (addDriverRunpath) driverLink;
+    })
+
+    (fetchpatch {
+      url = "https://github.com/WebKit/WebKit/commit/97b45927eca5408ac86edc492f6116af436bd3d4.patch";
+      hash = "sha256-/g3g7a0O41SVINzTeXcwxLZGyf1qG9T4CUJsyCaH19k=";
     })
   ];
 
