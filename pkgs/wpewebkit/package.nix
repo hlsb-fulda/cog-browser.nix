@@ -53,6 +53,7 @@
 , ruby
 , sqlite
 , stdenv
+, clangStdenv
 , systemd
 , testers
 , unifdef
@@ -65,7 +66,7 @@
 ,
 }:
 
-stdenv.mkDerivation (finalAttrs: {
+clangStdenv.mkDerivation (finalAttrs: {
   pname = "wpewebkit";
   version = "2.52.3";
 
