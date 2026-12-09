@@ -37,7 +37,13 @@ jobs:
           [ "$(nix eval --raw --impure --expr 'builtins.currentSystem')" = "${{ matrix.system }}" ]
 
       - name: Build wpewebkit
-        run: nix build --print-build-logs .#packages.${{ matrix.system }}.wpewebkit
+        run: nix build --print-build-logs --out-link result-wpewebkit .#packages.${{ matrix.system }}.wpewebkit
+
+      - name: Push wpewebkit to Cachix
+        run: cachix push cog-browser result-wpewebkit
 
       - name: Build cog-browser
-        run: nix build --print-build-logs .#packages.${{ matrix.system }}.cog-browser
+        run: nix build --print-build-logs --out-link result-cog-browser .#packages.${{ matrix.system }}.cog-browser
+
+      - name: Push cog-browser to Cachix
+        run: cachix push cog-browser result-cog-browser
