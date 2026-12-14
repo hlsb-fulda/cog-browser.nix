@@ -23,6 +23,7 @@
 , cairo
 , systemd
 , lib
+, nix-update-script
 ,
 }:
 
@@ -74,6 +75,15 @@ stdenv.mkDerivation (finalAttrs: {
       --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ libwpe-fdo ]}
     )
   '';
+
+  passthru.updateScript = nix-update-script {
+    attrPath = "cog-browser";
+    extraArgs = [
+      "--flake"
+      "--url"
+      "https://github.com/Igalia/cog"
+    ];
+  };
 
   meta = with lib; {
     description = "Small, single window launcher for the WebKit WPE port";

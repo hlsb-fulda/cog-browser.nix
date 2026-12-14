@@ -1,0 +1,69 @@
+name: update
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    name: check for updates
+    runs-on: [self-hosted, nixos, X64]
+
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run update scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          system="$(nix eval --raw --impure --expr 'builtins.currentSystem')"
+
+          mapfile -d ' ' -t pkgs < <(
+            nix eval --raw ".#packages.${system}" \
+              --apply 'p: builtins.concatStringsSep " " (builtins.attrNames p)'
+          )
+          echo "packages: ${pkgs[*]}"
+
+          for pkg in "${pkgs[@]}"; do
+            echo "::group::${pkg}"
+
+            mapfile -d ' ' -t cmd < <(
+              nix eval --raw ".#packages.${system}.${pkg}" \
+                --apply 'p: if p ? updateScript && builtins.isList p.updateScript
+                         then builtins.concatStringsSep " " p.updateScript
+                         else ""'
+            )
+
+            if [ "${#cmd[@]}" -eq 0 ]; then
+              echo "no updateScript, skipping"
+            else
+              for tok in "${cmd[@]}"; do
+                case "$tok" in
+                  /nix/store/*) nix-store --realise "$tok" > /dev/null ;;
+                esac
+              done
+              "${cmd[@]}" || echo "::warning::update script for ${pkg} failed"
+            fi
+
+            echo "::endgroup::"
+          done
+
+      - name: Open pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore: automated dependency update"
+          title: "Automated dependency update"
+          branch: automated-update
+          delete-branch: true
+          body: |
+            Automated update via `nix-update`.

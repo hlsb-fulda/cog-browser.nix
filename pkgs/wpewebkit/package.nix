@@ -44,6 +44,7 @@
 , libxslt
 , mesa
 , ninja
+, nix-update-script
 , p11-kit
 , pcre2
 , perl
@@ -176,6 +177,17 @@ clangStdenv.mkDerivation (finalAttrs: {
   postFixup = ''
     moveToOutput "share/doc" "$devdoc"
   '';
+
+  passthru.updateScript = nix-update-script {
+    attrPath = "wpewebkit";
+    extraArgs = [
+      "--flake"
+      "--url"
+      "https://github.com/WebKit/WebKit"
+      "--version-regex"
+      "^wpewebkit-(2\\.[0-9]*[02468]\\.[0-9]+)$"
+    ];
+  };
 
   passthru.tests = {
     pkg-config = testers.hasPkgConfigModules {
