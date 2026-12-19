@@ -69,7 +69,7 @@
 
 clangStdenv.mkDerivation (finalAttrs: {
   pname = "wpewebkit";
-  version = "2.52.3";
+  version = "2.54.5";
 
   outputs = [
     "out"
@@ -81,7 +81,7 @@ clangStdenv.mkDerivation (finalAttrs: {
 
   src = fetchurl {
     url = "https://wpewebkit.org/releases/wpewebkit-${finalAttrs.version}.tar.xz";
-    hash = "sha256-tRsdsebumdF3H0o1jBKP3ieneYTfIO5stZhY5SBmLQs=";
+    hash = "sha256-+bi60Z0oc6WkM7LWmHcxmtHZEMsQ/OfTXirorEL293w=";
   };
 
   patches = [
@@ -91,11 +91,6 @@ clangStdenv.mkDerivation (finalAttrs: {
     (replaceVars ./fix-bubblewrap-paths.patch {
       inherit (builtins) storeDir;
       inherit (addDriverRunpath) driverLink;
-    })
-
-    (fetchpatch {
-      url = "https://github.com/WebKit/WebKit/commit/97b45927eca5408ac86edc492f6116af436bd3d4.patch";
-      hash = "sha256-/g3g7a0O41SVINzTeXcwxLZGyf1qG9T4CUJsyCaH19k=";
     })
   ];
 
