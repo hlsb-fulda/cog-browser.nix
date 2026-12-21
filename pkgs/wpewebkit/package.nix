@@ -4,8 +4,8 @@
 , bubblewrap
 , cairo
 , cmake
+, enchant
 , expat
-, fetchpatch
 , fetchurl
 , flex
 , fontconfig
@@ -92,11 +92,6 @@ clangStdenv.mkDerivation (finalAttrs: {
       inherit (builtins) storeDir;
       inherit (addDriverRunpath) driverLink;
     })
-
-    (fetchpatch {
-      url = "https://github.com/WebKit/WebKit/commit/97b45927eca5408ac86edc492f6116af436bd3d4.patch";
-      hash = "sha256-/g3g7a0O41SVINzTeXcwxLZGyf1qG9T4CUJsyCaH19k=";
-    })
   ];
 
   nativeBuildInputs = [
@@ -122,6 +117,7 @@ clangStdenv.mkDerivation (finalAttrs: {
     at-spi2-core
     bubblewrap
     cairo
+    enchant
     expat
     fontconfig
     freetype
